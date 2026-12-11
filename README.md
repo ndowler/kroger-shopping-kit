@@ -1,325 +1,140 @@
-# 🛒 Kroger MCP Server 🛍️ -- FastMCP for Kroger Shopping
+# Kroger Shopping Kit for Claude Desktop
 
-A [FastMCP](https://github.com/jlowin/fastmcp) server that provides AI assistants like Claude with access to Kroger's grocery shopping functionality through the Model Context Protocol ([MCP](https://docs.anthropic.com/en/docs/agents-and-tools/mcp)). This server enables AI assistants to find stores, search products, manage shopping carts, and access Kroger's comprehensive grocery data via the [kroger-api](https://github.com/CupOfOwls/kroger-api) python library.
+Shop Kroger-family grocery stores by chatting with Claude: Kroger, Fred Meyer, Ralphs, King Soopers, Fry's, Smith's, QFC, Harris Teeter, Dillons, Mariano's, Pick 'n Save and more.
 
-📚 **Docs:** https://cupofowls.github.io/kroger-api/building-ai-agents/agent-lab — build an AI agent with kroger-mcp, and the full tool reference.
+You tell Claude what you need ("milk, eggs, a dozen bananas, and everything for tacos"). Claude finds your store, searches the shelves, and adds the items to your online cart. Then you open the store website, look over the cart, and check out yourself (pickup or delivery). Claude never sees your payment details and can't place an order.
 
-## 📺 Demo
+**You need:** Claude Desktop (Mac or Windows), a Kroger-family shopping account (the one you use on the store website), and about 20 minutes for one-time setup.
 
-Using Claude with this MCP server to search for stores, find products, and add items to your cart:
+**What you'll install:**
 
-https://github.com/user-attachments/assets/69055f5f-04f5-4ec1-96ac-330aa288fbd1
+| File | What it is |
+|---|---|
+| `kroger-shopping.mcpb` | The Claude Desktop extension that talks to Kroger |
+| `kroger-shopping-skill.zip` | Teaches Claude how to shop well (sizes, sales, substitutions, a recap) |
+| `PROJECT-INSTRUCTIONS.md` | The same shopping know-how as text, if you'd rather use a Claude Project |
 
-## Changelog
-A changelog with recent changes is [here](CHANGELOG.md).
-
-## 🚀 Quick Start
-
-### Prerequisites
-You will need Kroger API credentials (free from [Kroger Developer Portal](https://developer.kroger.com/)).
-Visit the [Kroger Developer Portal](https://developer.kroger.com/manage/apps/register) to:
-1. Create a developer account
-2. Register your application
-3. Get your `CLIENT_ID`, `CLIENT_SECRET`, and set your `REDIRECT_URI`
-
-The first time you run a tool requiring user authentication, you'll be prompted to authorize your app through your web browser. You're granting permission to **your own registered app**, not to any third party.
-
-### Installation
-##### ⚠️ macOS users must use installation Option 2 ⚠️
-
-#### Option 1: Using uvx with Claude Desktop (Recommended)
-Once published to PyPI, you can use uvx to run the package directly without cloning the repository:
-
-Edit Claude Desktop's configuration file:
-
-**macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
-
-
-**Linux**: `~/.config/Claude/claude_desktop_config.json`
-
-**Windows**: `%APPDATA%/Claude/claude_desktop_config.json`
-
-```json
-{
-  "mcpServers": {
-    "kroger": {
-      "command": "uvx",
-      "args": [
-        "kroger-mcp"
-      ],
-      "env": {
-        "KROGER_CLIENT_ID": "your_client_id",
-        "KROGER_CLIENT_SECRET": "your_client_secret", 
-        "KROGER_REDIRECT_URI": "http://localhost:8000/callback",
-        "KROGER_USER_ZIP_CODE": "10001"
-      }
-    }
-  }
-}
-```
-
-Benefits of this method:
-- Automatically installs the package from PyPI if needed
-- Creates an isolated environment for running the server
-- Makes it easy to stay updated with the latest version
-- Doesn't require maintaining a local repository clone
-
-#### Option 2: Using uv with a Local Clone
-First, clone locally:
-```bash
-git clone https://github.com/CupOfOwls/kroger-mcp
-```
-
-Then, edit Claude Desktop's configuration file:
-
-```json
-{
-  "mcpServers": {
-    "kroger": {
-      "command": "uv",
-      "args": [
-        "--directory",
-        "/path/to/cloned/kroger-mcp",
-        "run",
-        "kroger-mcp"
-      ],
-      "env": {
-        "KROGER_CLIENT_ID": "your_client_id",
-        "KROGER_CLIENT_SECRET": "your_client_secret", 
-        "KROGER_REDIRECT_URI": "http://localhost:8000/callback",
-        "KROGER_USER_ZIP_CODE": "10001"
-      }
-    }
-  }
-}
-```
-
-#### Option 3: Installing From PyPI
-
-```bash
-# Install with uv (recommended)
-uv pip install kroger-mcp
-
-# Or install with pip
-pip install kroger-mcp
-```
-
-#### Option 4: Installing From Source
-
-```bash
-# Clone the repository
-git clone https://github.com/CupOfOwls/kroger-mcp
-cd kroger-mcp
-
-# Install with uv (recommended)
-uv sync
-
-# Or install with pip
-pip install -e .
-```
-
-### Configuration
-
-Create a `.env` file in your project root or pass in env values via the JSON config:
-
-```bash
-# Required: Your Kroger API credentials
-KROGER_CLIENT_ID=your_client_id_here
-KROGER_CLIENT_SECRET=your_client_secret_here
-KROGER_REDIRECT_URI=http://localhost:8000/callback
-
-# Optional: Default zip code for location searches
-KROGER_USER_ZIP_CODE=90274
-```
-
-### Running the Server
-
-```bash
-# With uv (recommended)
-uv run kroger-mcp
-
-# With uvx (directly from PyPI without installation)
-uvx kroger-mcp
-
-# Or with Python directly
-python server.py
-
-# With FastMCP CLI for development
-fastmcp dev server.py --with-editable .
-```
-
-
-## 🛠️ Features
-
-### 💬 Built-In MCP Prompts
-- **Shopping Path**: Find optimal path through store for a grocery list
-- **Pharmacy Check**: Check if pharmacy at preferred location is open
-- **Store Selection**: Help user set their preferred Kroger store
-- **Recipe Shopping**: Find recipes and add ingredients to cart
-
-### 📚 Available Tools
-
-#### Location Tools
-
-| Tool | Description | Auth Required |
-|------|-------------|---------------|
-| `search_locations` | Find Kroger stores near a zip code | No |
-| `get_location_details` | Get detailed information about a specific store | No |
-| `set_preferred_location` | Set a preferred store for future operations | No |
-| `get_preferred_location` | Get the currently set preferred store | No |
-| `check_location_exists` | Verify if a location ID is valid | No |
-
-#### Product Tools
-
-| Tool | Description | Auth Required |
-|------|-------------|---------------|
-| `search_products` | Search for products by name, brand, or other criteria | No |
-| `bulk_search_products` | Run up to 25 product searches in a single call | No |
-| `get_product_details` | Get detailed product information including pricing | No |
-| `search_products_by_id` | Find products by their specific product ID | No |
-| `get_product_images` | Get product images from specific perspective (front, back, etc.) | No |
-
-#### Cart Tools
-
-| Tool | Description | Auth Required |
-|------|-------------|---------------|
-| `add_items_to_cart` | Add a single item to cart | Yes |
-| `bulk_add_to_cart` | Add multiple items to cart in one operation | Yes |
-| `view_current_cart` | View items currently in your local cart tracking | No |
-| `remove_from_cart` | Remove items from local cart tracking | No |
-| `clear_current_cart` | Clear all items from local cart tracking | No |
-| `mark_order_placed` | Move current cart to order history | No |
-| `view_order_history` | View history of placed orders | No |
-
-#### Information Tools
-
-| Tool | Description | Auth Required |
-|------|-------------|---------------|
-| `list_chains` | Get all Kroger-owned chains | No |
-| `get_chain_details` | Get details about a specific chain | No |
-| `check_chain_exists` | Check if a chain exists | No |
-| `list_departments` | Get all store departments | No |
-| `get_department_details` | Get details about a specific department | No |
-| `check_department_exists` | Check if a department exists | No |
-
-#### Profile Tools
-
-| Tool | Description | Auth Required |
-|------|-------------|---------------|
-| `get_user_profile` | Get authenticated user's profile information | Yes |
-| `test_authentication` | Test if authentication token is valid | Yes |
-| `get_authentication_info` | Get detailed authentication status | Yes |
-| `force_reauthenticate` | Clear tokens and force re-authentication | No |
-
-#### Utility Tools
-
-| Tool | Description | Auth Required |
-|------|-------------|---------------|
-| `get_current_datetime` | Get current system date and time | No |
-
-### 🧰 Local-Only Cart Tracking
-
-Since the Kroger API doesn't provide cart viewing functionality, this server maintains local tracking:
-
-#### Local Cart Storage
-- **File**: `kroger_cart.json`
-- **Contents**: Current cart items with timestamps
-- **Automatic**: Created and updated automatically
-
-#### Order History
-- **File**: `kroger_order_history.json`
-- **Contents**: Historical orders with placement timestamps
-- **Usage**: Move completed carts to history with `mark_order_placed`
-
-#### Where these files live
-
-State files (cart, order history, preferences) and OAuth tokens are stored in the first matching location:
-1. `$KROGER_TOKEN_DIR`, if you set that environment variable
-2. `$XDG_DATA_HOME/kroger-mcp/` (defaults to `~/.local/share/kroger-mcp/`) on macOS/Linux
-3. `%APPDATA%\kroger-mcp\` on Windows
-
-They are never written to the current working directory, which may be read-only or change between sessions under MCP hosts like Claude Desktop. Files from older versions that live in the working directory are migrated automatically on first use.
-
-### 🚧 Kroger Public API Limitations
-- **View Only**: The `remove_from_cart` and `clear_current_cart` tools ONLY affect local tracking, not the actual Kroger cart
-- **Local Sync**: Use these tools only when the user has already removed items from their cart in the Kroger app/website
-- **One-Way**: Items can be added to the Kroger cart but not removed through the Public API. The Partner API would allow these things, but that requires entering a contract with Kroger.
-
-| API | Version | Rate Limit | Notes |
-|-----|---------|------------|-------|
-| **Authorization** | 1.0.13 | No specific limit | Token management |
-| **Products** | 1.2.4 | 10,000 calls/day | Search and product details |
-| **Locations** | 1.2.2 | 1,600 calls/day per endpoint | Store locations and details |
-| **Cart** | 1.2.3 | 5,000 calls/day | Add/manage cart items |
-| **Identity** | 1.2.3 | 5,000 calls/day | User profile information |
-
-**Note:** Rate limits are enforced per endpoint, not per operation. You can distribute calls across operations using the same endpoint as needed.
-
-## 🏫 Basic Workflow
-
-1. **Set up a preferred location**:
-   ```
-   User: "Find Kroger stores near 90274"
-   Assistant: [Uses search_locations tool]
-   User: "Set the first one as my preferred location"
-   Assistant: [Uses set_preferred_location tool]
-   ```
-
-2. **Search and add products**:
-   ```
-   User: "Add milk to my cart"
-   Assistant: [Uses search_products, then add_items_to_cart]
-   
-   User: "Add bread, eggs, and cheese to my cart"
-   Assistant: [Uses search_products for each, then bulk_add_to_cart]
-   ```
-
-3. **Manage cart and orders**:
-   ```
-   User: "What's in my cart?"
-   Assistant: [Uses view_current_cart tool to see local memory]
-   
-   User: "I placed the order on the Kroger website"
-   Assistant: [Uses mark_order_placed tool, moving current cart to the order history]
-   ```
-
-## 🍪 OAuth2 Authentication
-
-When Claude attempts to modify your Kroger account, you will be asked to insert a link into your browser that will handle authentication and allow Claude to add/remove items from your cart. Ensure that you have already made a Kroger account (this is different than your Kroger development account) before attempting to paste this link into your browser to initiate authentication.
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request. For major changes, please open an issue first to discuss what you would like to change.
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## ⚠️ Disclaimer
-
-This is an unofficial MCP server for the Kroger Public API. It is not affiliated with, endorsed by, or sponsored by Kroger.
-
-For questions about the Kroger API, visit the [Kroger Developer Portal](https://developer.kroger.com/) or read the [kroger-api](https://github.com/CupOfOwls/kroger-api) package documentation.
+If someone sent you these files, skip to Step 1. To build them yourself, see [For developers](#for-developers).
 
 ---
 
-<a href="https://mseep.ai/app/cupofowls-kroger-mcp"><img src="https://mseep.net/pr/cupofowls-kroger-mcp-badge.png" alt="MseeP.ai Security Assessment Badge" height="90"></a>
+## Step 1. Get free Kroger developer keys (one time)
 
+Kroger lets anyone make a free "app" key. Claude uses it to reach Kroger on your behalf.
 
-### Completing MCP sign-in
+1. Go to **https://developer.kroger.com** and click **Sign In / Register**. Create a developer account. It's separate from your shopping account, but you can use the same email.
+2. Go to **My Apps** and click **Create App** (or Register App).
+3. Fill it in:
+   - **Name:** anything, e.g. `My Claude Shopping`.
+   - **Environment:** Production.
+   - **APIs / scopes:** turn on **Products** (`product.compact`), **Cart** (`cart.basic:write`), **Identity / Profile** (`profile.compact`), and **Locations**.
+   - **Redirect URI:** type exactly `http://localhost:8000/callback`
+4. Save. You'll see a **Client ID** and a **Client Secret**. Keep this page open; you'll paste both in Step 2. Treat the secret like a password.
 
-1. Call `start_authentication` and open its authorization link.
-2. Sign in with your Kroger shopping account and approve access.
-3. Copy the entire callback URL from the browser address bar. A localhost
-   connection error is expected when no callback web server is running; the URL
-   still contains the code needed to finish sign-in.
-4. Pass that URL to `complete_authentication` in the same running MCP server.
-5. Call `test_authentication` to verify the saved login.
+## Step 2. Install the extension
 
-The redirect URI must exactly match the one registered for your Kroger app.
-The default is `http://localhost:8000/callback`; `KROGER_REDIRECT_URI` or an explicit
-`--redirect-uri` can override it. The login requests `product.compact`,
-`cart.basic:write`, and `profile.compact` (used to verify your login).
-Starting a new login replaces the previous pending link. If the server restarts,
-start again. `force_reauthenticate` deletes the saved user token; follow the steps
-above to connect again.
+1. Install or update **Claude Desktop** from https://claude.ai/download and sign in.
+2. Double-click **`kroger-shopping.mcpb`**. Claude Desktop opens an install screen. (If double-clicking does nothing: in Claude Desktop open **Settings > Extensions**, then **Advanced settings > Install Extension...** and pick the file.)
+3. Click **Install**, then fill in the settings:
+   - **Kroger Client ID** and **Kroger Client Secret**: from Step 1.
+   - **Redirect URI**: leave `http://localhost:8000/callback`.
+   - **Your ZIP code**: your home ZIP.
+4. Make sure the extension is switched **on**.
+
+The first time it runs, it downloads what it needs, which can take a minute. That's normal.
+
+## Step 3. Add the shopping skill
+
+1. In Claude Desktop open **Settings > Capabilities** and find **Skills**. (If you see a "Code execution and file creation" switch, turn it on; skills need it.)
+2. Click **Upload skill** and choose **`kroger-shopping-skill.zip`**.
+3. Make sure **kroger-shopping** is switched on.
+
+**No Skills section?** Use a Project instead: create a new Project in Claude (e.g. "Groceries"), open its **instructions** (custom instructions), and paste the contents of `PROJECT-INSTRUCTIONS.md`. Then do your shopping chats inside that Project.
+
+## Step 4. Sign in to your store account (first time, and now and then)
+
+Start a new chat and type:
+
+> Sign me in to Kroger
+
+1. Claude shows a **link**. Click it and sign in with your normal store account (the one you use on kroger.com, fredmeyer.com, etc.). Click **Authorize**.
+2. Your browser lands on a page that **says it can't be reached** or won't load. **That's expected.**
+3. Click the address bar at the top of that page, copy the **whole address** (it starts with `http://localhost:8000/callback?code=...`), and paste it into the chat.
+4. Claude says you're signed in.
+
+Each link works once. If something goes wrong, just say "sign me in again" for a fresh link.
+
+## Step 5. Shop
+
+Try things like:
+
+- "Set my store to the Fred Meyer closest to 97201."
+- "Add to my cart: 1 gallon 2% milk, a dozen large eggs, 2 lb bananas, sourdough bread, and 6 oz tomato paste."
+- "Here's a recipe, add what I need for it. Assume I have salt, oil and basic spices." *(paste the recipe)*
+- "Weekly list: (paste your list). Pickup, cheapest good option, store brand is fine."
+- "We're nut-free. Check allergens before adding anything."
+- "What's on sale in ground beef this week?"
+
+When it's done, Claude gives a recap: what it added, any swaps and why, low-stock items, anything it couldn't find, a rough total, and a link to your cart. **Open the cart, check it, and check out** on the store website or app. You can switch pickup/delivery and time slot there.
+
+## Important: Claude can only ADD to your cart
+
+Kroger only lets apps **add** items. Claude **can't remove items or empty your cart.** If it adds something you don't want, it will tell you exactly what to delete, and you delete it on the cart page. Always look over your cart before paying, especially if it had items in it before you started.
+
+Also:
+- Prices and stock come from your store and can change before pickup. The total Claude gives is an estimate (no tax, fees, or weighed-item adjustments).
+- Produce sold by weight is added in 1 lb steps, so you may get a little more than you asked for. Claude will mention it.
+- Allergen info comes from Kroger's product data. If a product lists no allergens, that does **not** mean it's allergen-free. Always read the label.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Claude says "authentication required", "token expired", or adding to cart fails | Say "sign me in to Kroger again" and repeat Step 4. Sign-ins expire from time to time; that's normal. |
+| "Missing KROGER_CLIENT_ID or KROGER_CLIENT_SECRET" | Open **Settings > Extensions > Kroger Shopping > Configure**, re-paste the ID and secret from developer.kroger.com (no spaces), save, and start a new chat. |
+| Sign-in fails with "callback address does not match" or Kroger shows a redirect error | The Redirect URI must be **exactly** the same in your Kroger app (Step 1) and the extension settings: `http://localhost:8000/callback` |
+| Sign-in fails with "state mismatch" | You used an old link. Ask for a new sign-in link and use the newest one. |
+| No prices, or "store not set" | Say "set my store", give your ZIP, and pick a store. Prices and stock only show for a specific store. |
+| An item isn't found | Use a simpler name ("diced tomatoes" instead of "fire-roasted petite diced tomatoes"), or search for it yourself on the store website. |
+| Claude doesn't seem to use the Kroger tools | Check **Settings > Extensions**: Kroger Shopping is on. Start a new chat. If it still doesn't show, quit Claude Desktop fully (Mac: Cmd+Q; Windows: right-click the tray icon > Quit) and reopen it. |
+| Extension shows an error about `uv` or fails to start | Update Claude Desktop. If it still fails, install uv (a small helper): Mac: open Terminal and run `curl -LsSf https://astral.sh/uv/install.sh \| sh`; Windows: open PowerShell and run `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 \| iex"`. Then restart Claude Desktop. |
+
+### Mac and Windows notes
+
+- **Mac:** if macOS warns about the `.mcpb` file, use **Settings > Extensions > Advanced settings > Install Extension...** instead of double-clicking. Your sign-in and store choice are saved in `~/.local/share/kroger-mcp/`.
+- **Windows:** your sign-in and store choice are saved in `%APPDATA%\kroger-mcp\`. To sign out completely, delete that folder.
+- To fully reset on either: delete that folder, then sign in again.
+
+### Sign in from a terminal (optional)
+
+If chat sign-in doesn't work for some reason, `sign-in.py` does the same thing in a terminal. Put your keys in a file named `.env` next to it:
+
+```
+KROGER_CLIENT_ID=...
+KROGER_CLIENT_SECRET=...
+KROGER_REDIRECT_URI=http://localhost:8000/callback
+```
+
+then run `uv run sign-in.py`, open the link it prints, and paste the address you land on (it's hidden as you paste). The extension uses the saved sign-in automatically.
+
+---
+
+## For developers
+
+Requires Python 3.10+ (and [uv](https://docs.astral.sh/uv/) for running/testing).
+
+```
+python3 scripts/build.py     # writes dist/kroger-shopping.mcpb, dist/kroger-shopping-skill.zip, PROJECT-INSTRUCTIONS.md
+uv run --extra dev pytest    # tests, including manifest/skill/build checks
+```
+
+- `manifest.json` is an [MCPB](https://github.com/modelcontextprotocol/mcpb) manifest (v0.4, `uv` server type): Claude Desktop installs the Python dependencies from `pyproject.toml`/`uv.lock` on first run. If you have Node, `npx @anthropic-ai/mcpb validate manifest.json` and `npx @anthropic-ai/mcpb pack` work too.
+- `skill/kroger-shopping/SKILL.md` is the shopping playbook. Edit it there; `scripts/build.py` regenerates `PROJECT-INSTRUCTIONS.md`.
+- **Without the extension:** add the server to `claude_desktop_config.json` (Claude Desktop: Settings > Developer > Edit Config) using `claude_desktop_config.example.json`. This needs uv installed and access to this GitHub repo (if the repo is private, clone it and use `uv run --directory /path/to/repo kroger-mcp` instead of the `uvx --from git+...` line).
+- Environment variables: `KROGER_CLIENT_ID`, `KROGER_CLIENT_SECRET`, `KROGER_REDIRECT_URI` (default `http://localhost:8000/callback`), `KROGER_USER_ZIP_CODE`, optional `KROGER_TOKEN_DIR` for where tokens are stored.
+
+## Credits and license
+
+Built on [CupOfOwls/kroger-mcp](https://github.com/CupOfOwls/kroger-mcp) v0.3.1 by Stephen Thoemmes (MIT), with local fixes to sign-in and token handling, and the [kroger-api](https://pypi.org/project/kroger-api/) Python library. MIT licensed; see [LICENSE](LICENSE).
+
+Not affiliated with or endorsed by The Kroger Co. You use your own Kroger developer keys and are subject to Kroger's API terms.
