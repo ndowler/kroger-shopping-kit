@@ -1,0 +1,77 @@
+{
+  "manifest_version": "0.4",
+  "name": "kroger-shopping",
+  "display_name": "Kroger Shopping",
+  "version": "0.3.1",
+  "description": "Search Kroger-family stores (Kroger, Fred Meyer, Ralphs, King Soopers and more) and add groceries to your online cart from Claude.",
+  "long_description": "Find your store, search products with prices and stock, and add items to your Kroger-family online cart. You check out yourself on the store website. Uses your own free Kroger developer credentials. Based on CupOfOwls/kroger-mcp (MIT).",
+  "author": {
+    "name": "Kroger Shopping Kit contributors",
+    "url": "https://github.com/ndowler/kroger-shopping-kit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ndowler/kroger-shopping-kit"
+  },
+  "license": "MIT",
+  "keywords": ["kroger", "grocery", "shopping", "cart", "fred meyer", "ralphs", "king soopers"],
+  "server": {
+    "type": "uv",
+    "entry_point": "main.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "main.py"],
+      "env": {
+        "KROGER_CLIENT_ID": "${user_config.client_id}",
+        "KROGER_CLIENT_SECRET": "${user_config.client_secret}",
+        "KROGER_REDIRECT_URI": "${user_config.redirect_uri}",
+        "KROGER_USER_ZIP_CODE": "${user_config.zip_code}"
+      }
+    }
+  },
+  "user_config": {
+    "client_id": {
+      "type": "string",
+      "title": "Kroger Client ID",
+      "description": "From your app at developer.kroger.com (My Apps).",
+      "required": true
+    },
+    "client_secret": {
+      "type": "string",
+      "title": "Kroger Client Secret",
+      "description": "From the same app at developer.kroger.com. Kept private.",
+      "sensitive": true,
+      "required": true
+    },
+    "redirect_uri": {
+      "type": "string",
+      "title": "Redirect URI",
+      "description": "Must exactly match the Redirect URI saved in your Kroger app. Leave the default unless you changed it there.",
+      "default": "http://localhost:8000/callback",
+      "required": true
+    },
+    "zip_code": {
+      "type": "string",
+      "title": "Your ZIP code",
+      "description": "Used to find stores near you.",
+      "required": true
+    }
+  },
+  "tools": [
+    {"name": "start_authentication", "description": "Get a link to sign in to your Kroger account"},
+    {"name": "complete_authentication", "description": "Finish sign-in with the address you land on after signing in"},
+    {"name": "search_locations", "description": "Find stores near a ZIP code"},
+    {"name": "set_preferred_location", "description": "Remember your store"},
+    {"name": "get_preferred_location", "description": "Show your saved store"},
+    {"name": "search_products", "description": "Search products with price and stock at your store"},
+    {"name": "bulk_search_products", "description": "Search many items at once"},
+    {"name": "get_product_details", "description": "Product details, sizes and allergens"},
+    {"name": "bulk_add_to_cart", "description": "Add many items to your online cart at once"},
+    {"name": "add_items_to_cart", "description": "Add one item to your online cart"},
+    {"name": "test_authentication", "description": "Check whether you are signed in"}
+  ],
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {"python": ">=3.10"}
+  }
+}

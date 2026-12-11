@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "kroger": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/ndowler/kroger-shopping-kit", "kroger-mcp"],
+      "env": {
+        "KROGER_CLIENT_ID": "paste-your-client-id",
+        "KROGER_CLIENT_SECRET": "paste-your-client-secret",
+        "KROGER_REDIRECT_URI": "http://localhost:8000/callback",
+        "KROGER_USER_ZIP_CODE": "your-zip"
+      }
+    }
+  }
+}

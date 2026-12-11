@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "kroger-mcp"
 version = "0.3.1"
-description = "FastMCP server for Kroger API integration"
+description = "Kroger shopping for Claude Desktop (based on CupOfOwls/kroger-mcp)"
 license = {file = "LICENSE"}
 authors = [
     {name = "Stephen Thoemmes", email = "thoemmes.stephen@gmail.com"},
@@ -47,9 +47,9 @@ kroger-mcp = "kroger_mcp.server:main"
 kroger-mcp-cli = "kroger_mcp.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/CupOfOwls/kroger-mcp"
-Repository = "https://github.com/CupOfOwls/kroger-mcp"
-Issues = "https://github.com/CupOfOwls/kroger-mcp/issues"
+Homepage = "https://github.com/ndowler/kroger-shopping-kit"
+Repository = "https://github.com/ndowler/kroger-shopping-kit"
+Upstream = "https://github.com/CupOfOwls/kroger-mcp"
 Kroger_Documentation = "https://developer.kroger.com/documentation/public/"
 
 [tool.hatch.build.targets.wheel]
