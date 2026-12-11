@@ -1,0 +1,12 @@
+.env
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+.kroger_token*.json
+kroger_preferences.json
+kroger_cart.json
+kroger_order_history.json
+dist/
+build/
+graphify-out/
