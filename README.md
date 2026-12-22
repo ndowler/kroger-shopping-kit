@@ -1,5 +1,17 @@
 # Kroger Shopping Kit for Claude Desktop
 
+> **Built on [kroger-mcp](https://github.com/CupOfOwls/kroger-mcp) by Stephen Thoemmes (MIT).** The MCP server in `src/kroger_mcp`, including the store, product and cart tools, is that project's v0.3.1 with some changes to sign-in. This repo packages it for Claude Desktop.
+>
+> **Unofficial.** Not affiliated with, endorsed by, or sponsored by The Kroger Co.
+
+**What this repo adds to kroger-mcp v0.3.1:**
+
+- Claude Desktop extension packaging: `manifest.json`, `main.py` and `scripts/build.py`
+- A shopping skill for Claude (`skill/`), and the same text for Claude Projects (`PROJECT-INSTRUCTIONS.md`)
+- Sign-in changes: a properly encoded sign-in link, a random `state` value and callback address check, token checks against Kroger's profile endpoint, and a sign-out that deletes the saved token
+- `sign-in.py` for signing in from a terminal, and a `MCP_TRANSPORT=http` setting that runs the `kroger-mcp` command over HTTP
+- Tests for sign-in and packaging, and this step-by-step guide
+
 Shop Kroger-family grocery stores by chatting with Claude: Kroger, Fred Meyer, Ralphs, King Soopers, Fry's, Smith's, QFC, Harris Teeter, Dillons, Mariano's, Pick 'n Save and more.
 
 You tell Claude what you need ("milk, eggs, a dozen bananas, and everything for tacos"). Claude finds your store, searches the shelves, and adds the items to your online cart. Then you open the store website, look over the cart, and check out yourself (pickup or delivery). Claude never sees your payment details and can't place an order.
@@ -14,7 +26,13 @@ You tell Claude what you need ("milk, eggs, a dozen bananas, and everything for 
 | `kroger-shopping-skill.zip` | Teaches Claude how to shop well (sizes, sales, substitutions, a recap) |
 | `PROJECT-INSTRUCTIONS.md` | The same shopping know-how as text, if you'd rather use a Claude Project |
 
-If someone sent you these files, skip to Step 1. To build them yourself, see [For developers](#for-developers).
+The `.mcpb` and `.zip` files are not stored in this repo. If someone sent them to you, skip to Step 1. Otherwise build them: install [uv](https://docs.astral.sh/uv/), download this repo (**Code > Download ZIP**, then unzip), open a terminal in that folder, and run:
+
+```
+uv run python scripts/build.py
+```
+
+Both files appear in the `dist` folder.
 
 ---
 
@@ -124,17 +142,17 @@ then run `uv run sign-in.py`, open the link it prints, and paste the address you
 Requires Python 3.10+ (and [uv](https://docs.astral.sh/uv/) for running/testing).
 
 ```
-python3 scripts/build.py     # writes dist/kroger-shopping.mcpb, dist/kroger-shopping-skill.zip, PROJECT-INSTRUCTIONS.md
-uv run --extra dev pytest    # tests, including manifest/skill/build checks
+uv run python scripts/build.py   # writes dist/kroger-shopping.mcpb, dist/kroger-shopping-skill.zip, PROJECT-INSTRUCTIONS.md
+uv run --extra dev pytest        # tests, including manifest/skill/build checks
 ```
 
 - `manifest.json` is an [MCPB](https://github.com/modelcontextprotocol/mcpb) manifest (v0.4, `uv` server type): Claude Desktop installs the Python dependencies from `pyproject.toml`/`uv.lock` on first run. If you have Node, `npx @anthropic-ai/mcpb validate manifest.json` and `npx @anthropic-ai/mcpb pack` work too.
 - `skill/kroger-shopping/SKILL.md` is the shopping playbook. Edit it there; `scripts/build.py` regenerates `PROJECT-INSTRUCTIONS.md`.
-- **Without the extension:** add the server to `claude_desktop_config.json` (Claude Desktop: Settings > Developer > Edit Config) using `claude_desktop_config.example.json`. This needs uv installed and access to this GitHub repo (if the repo is private, clone it and use `uv run --directory /path/to/repo kroger-mcp` instead of the `uvx --from git+...` line).
+- **Without the extension:** add the server to `claude_desktop_config.json` (Claude Desktop: Settings > Developer > Edit Config) using `claude_desktop_config.example.json`. This needs uv and git installed.
 - Environment variables: `KROGER_CLIENT_ID`, `KROGER_CLIENT_SECRET`, `KROGER_REDIRECT_URI` (default `http://localhost:8000/callback`), `KROGER_USER_ZIP_CODE`, optional `KROGER_TOKEN_DIR` for where tokens are stored.
 
 ## Credits and license
 
-Built on [CupOfOwls/kroger-mcp](https://github.com/CupOfOwls/kroger-mcp) v0.3.1 by Stephen Thoemmes (MIT), with local fixes to sign-in and token handling, and the [kroger-api](https://pypi.org/project/kroger-api/) Python library. MIT licensed; see [LICENSE](LICENSE).
+Built on [CupOfOwls/kroger-mcp](https://github.com/CupOfOwls/kroger-mcp) v0.3.1 by Stephen Thoemmes (MIT), with the changes listed at the top of this page, and the [kroger-api](https://pypi.org/project/kroger-api/) Python library. MIT licensed; see [LICENSE](LICENSE).
 
 Not affiliated with or endorsed by The Kroger Co. You use your own Kroger developer keys and are subject to Kroger's API terms.
